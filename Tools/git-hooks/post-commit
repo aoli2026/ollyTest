@@ -1,0 +1,15 @@
+#!/bin/sh
+# 提交后异步运行 EditMode 冒烟测试（不阻塞提交）。
+# 安装：把本文件复制到 .git/hooks/post-commit（见 Tools/install-git-hooks.ps1）。
+# 结果： TestResults/latest.xml    日志： TestResults/latest.log
+
+PROJ="E:/SweetDiner/My project (2)"
+
+echo "[post-commit] 后台启动 EditMode 冒烟测试（Unity batch，约 1-2 分钟）。"
+echo "[post-commit] 结果将写入 TestResults/latest.xml ，日志 TestResults/latest.log"
+
+# 用 Start-Process 完全脱离当前 shell，提交立即返回，测试在后台跑。
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \
+  "Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File','$PROJ/Tools/run-editmode-tests.ps1')"
+
+exit 0
